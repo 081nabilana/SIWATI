@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SI WATI - Dashboard Peringatan Dini Banjir</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
+    <style>
+        :root {
+            --primary-blue: #194589;
+            --accent-yellow: #f9aa2b;
+            --background-light: #f4f7fa;
+            --text-dark: #000000;
+            --card-bg: #ffffff;
+            --status-rendah: #28a745;
+            --status-waspada: #facc15;
+            --status-siaga: #fb923c;
+            --status-kritis: #ef4444;
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--background-light);
+            color: var(--text-dark);
+        }
+        .info-card {
+            background-color: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            width: 100%;
+            transition: transform 0.2s;
+        }
+        .info-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -2px rgb(0 0 0 / 0.05);
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            border-radius: 9999px;
+            color: white;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+        }
+        .status-rendah  { background-color: var(--status-rendah); }
+        .status-waspada { background-color: var(--status-waspada); }
+        .status-siaga   { background-color: var(--status-siaga); }
+        .status-kritis  { background-color: var(--status-kritis); }
+
+        /* Animasi Dot Berkedip */
+        .dot-pulse {
+            position: relative;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: currentColor;
+        }
+        .dot-pulse::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            border-radius: 50%;
+            border: 2px solid currentColor;
+            animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.5); opacity: 1; }
+            100% { transform: scale(2.5); opacity: 0; }
+        }
+    </style>
+</head>
+
+<body class="p-4 sm:p-6 md:p-8">
+    <div class="max-w-4xl mx-auto flex flex-col gap-8">
+        <header class="text-center">
+            <div class="flex justify-center items-center gap-4 mb-2">
+                <img src="/static/assets/logo.png" alt="Logo SI WATI" class="h-16 w-auto object-contain">
+                
+                <div class="text-left">
+                    <h1 class="text-3xl sm:text-4xl font-bold" style="color: var(--text-dark);">SI WATI</h1>
+                    <p class="font-medium text-gray-600 text-sm sm:text-base">Sistem Pintar Peringatan Dini Banjir</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-4 mt-6">
+                <div id="system-status" class="flex items-center gap-3 px-4 py-2 rounded-lg bg-gray-200 text-gray-500 text-xs font-bold shadow-sm transition-all duration-300 border border-gray-300">
+                    <div class="w-3 h-3 rounded-full bg-gray-400"></div> 
+                    <span>SYSTEM OFFLINE</span>
+                </div>
+
+                <div id="iot-status" class="flex items-center gap-3 px-4 py-2 rounded-lg bg-gray-200 text-gray-500 text-xs font-bold shadow-sm transition-all duration-300 border border-gray-300">
+                    <i class="bi bi-hdd-network text-sm"></i>
+                    <span>WAITING FOR SENSOR</span>
+                </div>
+            </div>
+            
+            <p id="last-updated" class="text-xs text-gray-400 mt-3 italic">Belum ada data diterima</p>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="info-card">
+                <h2 class="text-lg font-bold flex items-center gap-2 mb-2" style="color: var(--primary-blue);"><i class="bi bi-info-circle-fill"></i> Deskripsi Sistem</h2>
+                <p class="text-sm text-gray-600 leading-relaxed">Sistem pemantauan ketinggian air & curah hujan real-time berbasis IoT dan Fuzzy Logic untuk mitigasi bencana banjir.</p>
+            </div>
+            <div class="info-card">
+                 <h2 class="text-lg font-bold flex items-center gap-2 mb-2" style="color: var(--primary-blue);"><i class="bi bi-check-circle-fill"></i> Manfaat Utama</h2>
+                <ul class="space-y-1 pl-2 text-sm">
+                    <li class="flex items-center gap-2 text-gray-600"><i class="bi bi-shield-check text-green-500"></i><span>Keselamatan Warga</span></li>
+                    <li class="flex items-center gap-2 text-gray-600"><i class="bi bi-graph-up-arrow text-green-500"></i><span>Minimalisir Kerugian</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="info-card">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-semibold text-gray-600">Grafik Sensor & Debit Air</h2>
+                <span class="text-xs px-2 py-1 bg-blue-50 text-blue-600 rounded border border-blue-100"><i class="bi bi-activity"></i> Live Update</span>
+            </div>
+            <div class="h-64 sm:h-80">
+                <canvas id="combined-chart"></canvas>
+            </div>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="info-card">
+                 <h2 class="text-xl font-bold flex items-center gap-2 mb-3" style="color: var(--primary-blue);"><i class="bi bi-search"></i> Faktor Pendorong</h2>
+                <ul id="faktor-list" class="space-y-2">
+                    <li class="flex items-center gap-3 text-gray-500 text-sm italic"><i class="bi bi-arrow-clockwise animate-spin"></i><span>Menunggu analisis AI...</span></li>
+                </ul>
+            </div>
+
+            <div class="info-card border-l-4 border-gray-300 transition-colors duration-500" id="rekomendasi-card">
+                <h2 class="text-xl font-bold flex items-center gap-3 mb-3" style="color: var(--primary-blue);"><i id="rekomendasi-icon" class="bi bi-bullseye text-2xl"></i> Rekomendasi</h2>
+                <p id="rekomendasi-text" class="text-gray-700 text-sm leading-relaxed">Sistem sedang mengkalibrasi data lingkungan...</p>
+            </div>
+        </div>
+
+        <div class="info-card flex flex-col items-center text-center gap-4 relative overflow-hidden">
+            <h2 class="text-xl font-semibold text-gray-500 z-10">Status Peringatan</h2>
+            <div id="status-text" class="status-badge z-10 shadow-lg" style="background-color: #9ca3af;">MEMUAT</div>
+            
+            <div class="z-10 mt-2">
+                <p class="text-sm text-gray-500 mb-1">Ketinggian Air Saat Ini</p>
+                <div class="flex items-baseline justify-center">
+                    <strong id="ketinggian" style="color: var(--primary-blue);" class="text-6xl font-bold tracking-tighter">0.0</strong>
+                    <span class="text-xl text-gray-500 ml-1">cm</span>
+                </div>
+            </div>
+            
+            <div class="w-full max-w-xs h-40 z-10 flex justify-center">
+                <canvas id="water-gauge"></canvas>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+            <div class="info-card text-center flex flex-col justify-center py-6">
+                <h2 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-2">Suhu</h2>
+                <div class="flex items-center justify-center gap-1">
+                    <i class="bi bi-thermometer-half text-orange-400 text-2xl"></i>
+                    <p id="suhu" class="text-4xl font-bold text-gray-700">0</p>
+                </div>
+                <p class="text-xs text-gray-400">Celcius</p>
+            </div>
+            <div class="info-card text-center flex flex-col justify-center py-6">
+                <h2 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-2">Kelembapan</h2>
+                <div class="flex items-center justify-center gap-1">
+                    <i class="bi bi-droplet-half text-blue-400 text-2xl"></i>
+                    <p id="kelembapan" class="text-4xl font-bold text-gray-700">0</p>
+                </div>
+                <p class="text-xs text-gray-400">Persen (%)</p>
+            </div>
+            <div class="info-card text-center flex flex-col justify-center items-center py-6 col-span-2 md:col-span-1">
+                <h2 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-1">Cuaca</h2>
+                <i id="hujan-icon" class="bi bi-cloud-slash text-4xl my-2 text-gray-300"></i>
+                <p id="hujan" class="text-lg font-semibold text-gray-600">Tidak Diketahui</p>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/bernii/gauge.js@1.3.7/dist/gauge.min.js"></script>
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // --- Konfigurasi Global ---
+            const MAX_CHART_POINTS = 20; 
+            const style = getComputedStyle(document.documentElement);
+            const COLOR_PRIMARY_BLUE = style.getPropertyValue('--primary-blue').trim();
+            const COLOR_ACCENT_YELLOW = style.getPropertyValue('--accent-yellow').trim();
+            const COLOR_STATUS_RENDAH = style.getPropertyValue('--status-rendah').trim();
+            const COLOR_STATUS_WASPADA = style.getPropertyValue('--status-waspada').trim();
+            const COLOR_STATUS_SIAGA = style.getPropertyValue('--status-siaga').trim();
+            const COLOR_STATUS_KRITIS = style.getPropertyValue('--status-kritis').trim();
+            
+            let lastPersentase = null;
+            let isDataConnected = false; 
+
+            // --- Elements Status ---
+            const systemStatusEl = document.getElementById('system-status');
+            const iotStatusEl = document.getElementById('iot-status');
+
+            // --- Inisialisasi Gauge ---
+            const gaugeOptions = {
+                angle: 0, lineWidth: 0.3, radiusScale: 1,
+                pointer: { length: 0.5, strokeWidth: 0.035, color: '#000000' },
+                limitMax: false, limitMin: false,
+                colorStart: '#6FADCF', colorStop: '#8FC0DA', strokeColor: '#E0E0E0',
+                generateGradient: true, highDpiSupport: true,
+                staticZones: [
+                   {strokeStyle: COLOR_STATUS_RENDAH, min: 0, max: 30},
+                   {strokeStyle: COLOR_STATUS_WASPADA, min: 30, max: 60},
+                   {strokeStyle: COLOR_STATUS_SIAGA, min: 60, max: 85},
+                   {strokeStyle: COLOR_STATUS_KRITIS, min: 85, max: 100}
+                ],
+            };
+            const gaugeTarget = document.getElementById('water-gauge');
+            const waterGauge = new Gauge(gaugeTarget).setOptions(gaugeOptions);
+            waterGauge.maxValue = 100; waterGauge.setMinValue(0); waterGauge.animationSpeed = 32;
+            waterGauge.set(0);
+
+            // --- Konfigurasi Grafik (Ada Debit Air) ---
+            const combinedChart = new Chart(document.getElementById('combined-chart').getContext('2d'), {
+                type: 'line', 
+                data: { labels: [], datasets: [
+                        { 
+                            label: 'Ketinggian Air (%)', 
+                            data: [], 
+                            borderColor: COLOR_PRIMARY_BLUE, 
+                            backgroundColor: 'rgba(25, 69, 137, 0.1)', 
+                            fill: true, tension: 0.4, borderWidth: 2, pointRadius: 0,
+                            yAxisID: 'y'
+                        },
+                        { 
+                            label: 'Suhu (°C)', 
+                            data: [], 
+                            borderColor: COLOR_ACCENT_YELLOW, 
+                            borderDash: [5, 5], tension: 0.4, borderWidth: 2, pointRadius: 0,
+                            yAxisID: 'y1' 
+                        },
+                        { 
+                            label: 'Debit Air (Delta)', 
+                            data: [], 
+                            borderColor: '#8e44ad', // WARNA UNGU
+                            backgroundColor: 'rgba(142, 68, 173, 0.1)',
+                            tension: 0.1, borderWidth: 2, pointRadius: 2,
+                            yAxisID: 'y1' // Gabung axis kanan
+                        }
+                    ]},
+                options: { 
+                    responsive: true, maintainAspectRatio: false, 
+                    plugins: { legend: { display: true } },
+                    scales: {
+                        x: { display: false }, 
+                        y: { display: true, position: 'left', title: {display: true, text: 'Air (%)'} },
+                        y1: { display: true, position: 'right', grid: { drawOnChartArea: false } }
+                    },
+                    animation: { duration: 0 } 
+                }
+            });
+            
+            // --- Fungsi Helper Update UI ---
+            function updateUI(data) {
+                // Update Teks Dasar
+                document.getElementById('ketinggian').textContent = parseFloat(data.ketinggian_cm).toFixed(1);
+                document.getElementById('suhu').textContent = parseFloat(data.suhu).toFixed(1);
+                document.getElementById('kelembapan').textContent = parseFloat(data.kelembapan).toFixed(0);
+                document.getElementById('last-updated').textContent = `Update: ${new Date(data.timestamp).toLocaleTimeString('id-ID')}`;
+
+                // Update Gauge
+                waterGauge.set(parseFloat(data.persentase));
+
+                // Update Status Hujan (TANPA ANIMASI BOUNCE)
+                const hujanTextEl = document.getElementById('hujan');
+                const hujanIconEl = document.getElementById('hujan-icon');
+                hujanTextEl.textContent = data.status_hujan;
+                
+                if (data.status_hujan.toLowerCase().includes('hujan')) {
+                    hujanIconEl.className = 'bi bi-cloud-drizzle-fill text-4xl my-2 text-blue-600'; 
+                } else {
+                    hujanIconEl.className = 'bi bi-sun-fill text-4xl my-2 text-yellow-400';
+                }
+                
+                // Update Status & Warna
+                const statusTextEl = document.getElementById('status-text');
+                const rekCard = document.getElementById('rekomendasi-card');
+                const faktorListEl = document.getElementById('faktor-list');
+
+                statusTextEl.textContent = data.status_level;
+                document.getElementById('rekomendasi-text').textContent = data.recommendation;
+                statusTextEl.className = 'status-badge shadow-lg';
+                rekCard.classList.remove('border-green-500', 'border-yellow-500', 'border-orange-500', 'border-red-500', 'bg-red-50', 'bg-orange-50', 'bg-yellow-50');
+                let current_color = '#9ca3af';
+
+                if (data.status_level === 'Kritis' || data.status_level.includes('AWAS')) { 
+                    statusTextEl.classList.add('status-kritis'); 
+                    rekCard.classList.add('border-red-500', 'bg-red-50');
+                    current_color = COLOR_STATUS_KRITIS; 
+                } 
+                else if (data.status_level === 'Siaga') { 
+                    statusTextEl.classList.add('status-siaga'); 
+                    rekCard.classList.add('border-orange-500', 'bg-orange-50');
+                    current_color = COLOR_STATUS_SIAGA; 
+                }
+                else if (data.status_level === 'Waspada') { 
+                    statusTextEl.classList.add('status-waspada'); 
+                    rekCard.classList.add('border-yellow-500', 'bg-yellow-50');
+                    current_color = COLOR_STATUS_WASPADA; 
+                }
+                else { 
+                    statusTextEl.classList.add('status-rendah'); 
+                    rekCard.classList.add('border-green-500');
+                    current_color = COLOR_STATUS_RENDAH; 
+                }
+                
+                document.getElementById('rekomendasi-icon').style.color = current_color;
+
+                // Update List Faktor
+                faktorListEl.innerHTML = '';
+                if (data.factors && data.factors.length > 0) {
+                    data.factors.forEach(factor => {
+                        const li = document.createElement('li');
+                        li.className = 'flex items-start gap-2 text-gray-700 text-sm';
+                        let iconClass = "bi-check-circle-fill text-green-500";
+                        if(factor.includes('Naik') || factor.includes('Bahaya')) iconClass = "bi-exclamation-triangle-fill text-red-500";
+                        else if(factor.includes('Hujan')) iconClass = "bi-cloud-rain-fill text-blue-500";
+
+                        li.innerHTML = `<i class="bi ${iconClass} mt-0.5"></i><span>${factor}</span>`;
+                        faktorListEl.appendChild(li);
+                    });
+                } else {
+                    faktorListEl.innerHTML = `<li class="text-gray-400 text-sm italic">Tidak ada faktor risiko signifikan.</li>`;
+                }
+            }
+            
+            function addDataToCharts(label, persentase, suhu) {
+                const chart = combinedChart;
+                
+                // Hitung Delta (Debit Air)
+                let delta = 0;
+                if (lastPersentase !== null) {
+                    delta = persentase - lastPersentase;
+                }
+                lastPersentase = persentase;
+
+                chart.data.labels.push(label);
+                chart.data.datasets[0].data.push(persentase);
+                chart.data.datasets[1].data.push(suhu);
+                chart.data.datasets[2].data.push(delta); // Masukkan data debit
+
+                if (chart.data.labels.length > MAX_CHART_POINTS) {
+                    chart.data.labels.shift();
+                    chart.data.datasets.forEach(dataset => dataset.data.shift());
+                }
+                chart.update();
+            }
+
+            // --- Koneksi WebSocket ---
+            const socket = io();
+
+            // 1. EVENT: CONNECT (System Online)
+            socket.on('connect', () => {
+                // Background Hijau, Teks Jelas "SYSTEM ONLINE"
+                systemStatusEl.className = "flex items-center gap-3 px-4 py-2 rounded-lg bg-green-100 text-green-700 text-xs font-bold shadow-sm transition-all duration-300 border border-green-200";
+                systemStatusEl.innerHTML = `<div class="dot-pulse text-green-600"></div><span>SYSTEM ONLINE</span>`;
+            });
+
+            // 2. EVENT: DISCONNECT (System Offline)
+            socket.on('disconnect', () => {
+                // Background Merah/Abu, Teks Jelas "SYSTEM OFFLINE"
+                systemStatusEl.className = "flex items-center gap-3 px-4 py-2 rounded-lg bg-red-100 text-red-700 text-xs font-bold shadow-sm transition-all duration-300 border border-red-200";
+                systemStatusEl.innerHTML = `<div class="w-3 h-3 rounded-full bg-red-500"></div><span>SYSTEM OFFLINE</span>`;
+                
+                isDataConnected = false;
+                iotStatusEl.className = "flex items-center gap-3 px-4 py-2 rounded-lg bg-gray-200 text-gray-500 text-xs font-bold shadow-sm border border-gray-300";
+                iotStatusEl.innerHTML = `<i class="bi bi-x-circle"></i><span>NO SIGNAL</span>`;
+            });
+
+            // 3. EVENT: TERIMA DATA (IoT Connected)
+            socket.on('update_data', (data) => {
+                if (!isDataConnected) {
+                    isDataConnected = true;
+                    // Background Biru, Teks "IOT CONNECTED"
+                    iotStatusEl.className = "flex items-center gap-3 px-4 py-2 rounded-lg bg-blue-100 text-blue-700 text-xs font-bold shadow-sm border border-blue-200 animate-pulse";
+                    iotStatusEl.innerHTML = `<i class="bi bi-wifi"></i><span>IOT CONNECTED</span>`;
+                }
+
+                const timeString = new Date(data.timestamp).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second:'2-digit' });
+                updateUI(data);
+                addDataToCharts(timeString, data.persentase, data.suhu);
+            });
+        });
+    </script>
+</body>
+</html>
