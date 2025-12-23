@@ -20,7 +20,7 @@ Sistem ini menggunakan algoritma **Fuzzy Mamdani** dengan variabel dinamis **Laj
 ## 🧠 Metode AI
 Menggunakan **Fuzzy Logic Mamdani** dengan 3 input:
 1. Ketinggian Air (0-100%)
-2. Laju Perubahan / Delta (mm/detik) <-- *Fitur Unggulan*
+2. Laju Perubahan / Delta (mm/detik) 
 3. Status Hujan (Ya/Tidak)
 
 Output berupa **Risk Index (0-100)** yang menentukan status Aman, Waspada, Siaga, atau Awas.
